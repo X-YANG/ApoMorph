@@ -1,0 +1,173 @@
+## export NCCL_P2P_DISABLE=1
+wandb:
+  reuse_run_id_on_resume: false
+  mode: 'offline'  # offline, online
+  project_name: 'ApoMorph'
+
+general:
+  reuse_output_dir_on_resume: false
+
+  dataset: 'crossdocked'
+
+  # !!!  Change here please.
+  # Path to the extracted Zenodo download containing test_np, train_np, val_np, statistics
+  datadir: /path/to/train_np & val_np & statistics/
+
+  check_val_every_n_epochs: 1
+  log_every_steps: 50
+  gpus: 4
+  training_stage: 1
+
+  batch_size: 4  #   batchsize=4 * 4(GPU) * 8(accumulate_grad_batches) =128
+  num_workers: 8
+
+  initial_lr: 1.e-04
+  ReduceLROnPlateau_patience: 10
+  ReduceLROnPlateau_factor: 0.8
+  ReduceLROnPlateau_min_lr: 1.e-05
+  EarlyStopping_patience: 300
+
+  warmup_steps: 160000
+
+  progress_bar: True
+  weight_decay: 1.e-8
+  seed: 42
+  n_epochs: 5000
+  dataloader_drop_last: True
+
+
+  lambda_train: [
+    10.0, 5.0, 5.0, 0.0,
+    # centered_pose, ligand_translation, whole ligand pos, lig_translation_head
+
+    0.0, 0.0, # lig_translation_hotspot_center, lig_translation_coarse
+
+    6.0, 6.0,    # HCE, ECE,
+    5.0, 5.0, 5.0,    # torsion, rotation, translation,
+    0.1, 1.0, 1.0, 0.1,    # lig_interaction, lig2rec_interaction, lig2rec_nearest, rec_pos
+    0.01, 0.01, 0.01    # kl_coord, kl_node, kl_halfedge
+  ]
+
+
+model:
+  pocket_motion_mode: full   # full | sidechain_only | fixed
+
+
+  lig_augment_noise: True
+  lig_pos_noise_std: 0.06
+  using_lig_node_edge_embedding_noise: False
+  lig_node_edge_embedding_noise_std: 0.00
+  lig_node_feature_dropout: 0.15
+  lig_edge_feature_dropout: 0.15
+
+  rec_node_feature_dropout: 0.25
+  rec_node_feature_noise_std: 0.25
+  rec_cond_coord_noise_std: 0.25
+
+  latent_robust_prob: 0.8
+  latent_robust_node_noise_std: 0.35
+  latent_robust_halfedge_noise_std: 0.35
+  latent_robust_coord_noise_std: 0.35
+
+
+  translation_local_radius: 5.0
+  translation_local_topk: 32
+  translation_refine_radius: 4.5
+  translation_refine_topk: 24
+  translation_num_refine_iters: 2
+  translation_refine_step_scale: 0.5
+  translation_refine_max_step: 1.0
+  translation_lig_feat_dropout: 0.15
+  translation_lig_coord_noise_std: 0.15
+
+
+
+
+  torsion_in_uv_domain: False
+  reflection_equiv: False
+  dynamic_cross_each_block: True
+
+  diffusion_num_blocks: 6
+  encoder_num_blocks: 1
+  decoder_num_blocks: 1
+
+  use_gate: True
+  act_fn: 'silu'  # ['silu', 'relu', ]
+
+  time_embedding_type: 'sinusoidal'
+
+  sigma_emb_dim: 10
+  node_emb_dim: 16
+  edge_emb_dim: 16
+  lig_node_latent_dim: 1
+  lig_edge_latent_dim: 1
+
+  node_hidden_dim: 256  # protein & ligand node
+  edge_hidden_dim: 128  # protein & ligand edge
+
+  distance_emb_dim: 48
+
+
+
+  num_lig_node_types: 7   # {'C': 0, 'N': 1, 'O': 2, 'F': 3, 'P': 4, 'S': 5, 'Cl': 6}
+  num_lig_edge_types: 5   # ['None-type; single; double; triple; aromatic']
+
+  num_rec_node_types: [37, 20]
+
+  plm_embedding_type: 'esm'
+
+
+
+
+
+  master_sigma_key: lig_coord
+  sigma_data:
+    lig_node: 1.0
+    lig_halfedge: 1.0
+    lig_coord: 1.0
+    lig_translation: 1.0
+    rec_chi: 0.15
+    rec_backbone_t: 0.18
+    rec_backbone_r: 0.08
+  sigma_data_end:
+    lig_node: 1.0
+    lig_halfedge: 1.0
+    lig_coord: 1.0
+    lig_translation: 1.0
+    rec_chi: 1e-4
+    rec_backbone_t: 1e-4
+    rec_backbone_r: 1e-4
+  cov_xy: # 0.5 * sigma_data * sigma_data_end
+    lig_node: 0.5
+    lig_halfedge: 0.5
+    lig_coord: 0.5
+    lig_translation: 0.5
+    rec_chi: 1e-5
+    rec_backbone_t: 1e-5
+    rec_backbone_r: 1e-5
+  sigma_min:
+    lig_node: 0.002
+    lig_halfedge: 0.002
+    lig_coord: 0.002
+    lig_translation: 0.002
+    rec_chi: 0.002
+    rec_backbone_t: 0.002
+    rec_backbone_r: 0.002
+  sigma_max:
+    lig_node: 80.0
+    lig_halfedge: 80.0
+    lig_coord: 6.0
+    lig_translation: 6.0
+    rec_chi: 2.0
+    rec_backbone_t: 3.0
+    rec_backbone_r: 1.5
+
+
+  lig_lig_distance_cutoff: 40.0
+  pro_pro_distance_cutoff: 40.0
+  lig_pro_distance_cutoff: 40.0
+
+  atom_max_neighbors: 20
+  cross_knn_k: 10
+
+  cross_max_distance: 10.0

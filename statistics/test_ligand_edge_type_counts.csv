@@ -1,0 +1,6 @@
+edge_type_id,edge_type_name,count
+0,NONE,57302
+1,SINGLE,3182
+2,DOUBLE,384
+3,TRIPLE,30
+4,AROMATIC,516

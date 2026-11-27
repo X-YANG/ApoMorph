@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# large model weights (hosted on GitHub Releases)
+weights/
+*.pt
+*.ckpt
+*.pth
+
+# weights hosted on GitHub Releases
+weights/

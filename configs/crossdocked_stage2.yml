@@ -1,0 +1,100 @@
+# ulimit -n 65535
+wandb:
+  reuse_run_id_on_resume: false
+  mode: 'offline'  # offline, online
+  project_name: 'ApoMorph'
+
+general:
+  reuse_output_dir_on_resume: false
+
+  training_stage: 2
+
+  dataset: 'crossdocked'
+
+  # !!!  Change here please.
+  # Path to the extracted Zenodo download containing test_np, train_np, val_np, statistics
+  datadir: /path/to/train_np & val_np & statistics/
+
+  # !!!  Change here please.
+  # Put your stage 1 ckpt path
+  stage1_ckpt: /path/to/stage_1_ckpt
+
+  warmup_steps: 80000
+
+  seed: 42
+  gpus: 4
+  batch_size: 8  #    batchsize = 8 * 4(gpu) * 4(accumulate_grad_batches) = 128
+  num_workers: 12
+  dataloader_drop_last: True
+
+  initial_lr: 1.e-04
+  weight_decay: 1.e-8
+  n_epochs: 5000
+  check_val_every_n_epochs: 1
+  log_every_steps: 50
+  progress_bar: True
+
+  EarlyStopping_patience: 300
+  ReduceLROnPlateau_patience: 30
+  ReduceLROnPlateau_factor: 0.8
+  ReduceLROnPlateau_min_lr:  1.e-05
+
+
+  lambda_train: [
+    3.0, 6.0, 6.0,
+    # centered_pose, HCE, ECE
+    0.2, 2.0, 2.0, 20.0,
+    # decoder_consistency_coord, decoder_consistency_node, decoder_consistency_halfedge, decoder_consistency_translation
+  ]
+
+model:
+  encoder_sample: False
+
+  lig_augment_noise: False
+  lig_pos_noise_std: 0.0
+  using_lig_node_edge_embedding_noise: False
+  lig_node_edge_embedding_noise_std: 0.0
+  lig_node_feature_dropout: 0.0
+  lig_edge_feature_dropout: 0.0
+
+  target_latent_noise_prob: 0.8
+  target_node_noise_std: 0.3
+  target_halfedge_noise_std: 0.3
+  target_coord_noise_std: 0.3
+
+  target_prior_mix_prob: 0.25
+  target_prior_mix_alpha_min: 0.96
+  target_prior_mix_alpha_max: 0.98
+
+  use_pocket_condition: true
+  rec_node_feature_dropout: 0.25
+  rec_node_feature_noise_std: 0.25
+  rec_cond_coord_noise_std: 0.25
+  rec_local_geom_k: 10
+  rec_graph_cond_dropout: 0.25
+
+
+  using_decoder_aware_consistency: True
+
+  use_ema: true
+  ema_decay: 0.999
+
+  node_hidden_dim: 256
+  edge_hidden_dim: 128
+
+  diffusion_num_blocks: 6
+
+  use_gate: true
+  time_embedding_type: sinusoidal
+  sigma_emb_dim: 10
+
+  distance_emb_dim: 48
+  lig_lig_distance_cutoff: 40.0
+
+  sigma_data_latent:
+    lig_node: 1.0
+    lig_halfedge: 1.0
+    lig_coord: 1.0
+
+  act_fn: 'silu'  # ['silu', 'relu', ]
+  reflection_equiv: False
