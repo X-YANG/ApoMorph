@@ -13,6 +13,7 @@ ApoMorph is a two-stage diffusion model for structure-based drug design. Stage 1
 ## Table of Contents
 
 - [Installation](#installation)
+- [Model Weights](#model-weights)
 - [Data Preparation](#1-data-preparation)
 - [Training](#2-training)
 - [Inference](#3-inference)
@@ -71,6 +72,22 @@ pip install posebusters==0.6.5
 # Sequence clustering (data prep Step 6.1)  
 mamba install -c conda-forge -c bioconda mmseqs2  
 ```
+## Model Weights
+
+Pretrained weights are hosted on the [Releases](https://github.com/X-YANG/ApoMorph/releases/tag/v1.0) page:
+
+- `ApoMorph_latent_bank.pt` — latent bank → place under `weights/`
+- `crossdocked/ApoMorph.ckpt` — CrossDocked checkpoint → place under `weights/crossdocked/`
+
+Download them and put them at the paths shown above before running training or inference. For example:
+
+```text  
+weights/  
+├── ApoMorph_latent_bank.pt  
+└── crossdocked/  
+    └── ApoMorph.ckpt  
+```
+
 ## 1. Data Preparation
 We provide the already preprocessed dataset at
 10.5281/zenodo.24574563. Download and extract it to use directly for training.
@@ -323,7 +340,7 @@ train.py --config <yml> and optionally --resume <ckpt> (resume from a Lightning 
 
 ## 3. Inference
 ### 3.1 PDB Recovery
-For the triple-filtered real PDB Bank dataset (manually collected + provided by the Apo2Mol authors), we can generate holo conformations from apo + ligand. Download the dataset from 10.5281/zenodo.24574563.
+For the triple-filtered real PDB Bank dataset (manually collected + provided by the Apo2Mol authors), we can generate holo conformations from apo + ligand. Download the dataset on the [Releases](https://github.com/X-YANG/ApoMorph/releases/tag/v1.0) page.
 You can use for example:
 ```bash
 python PDB_Recovery.py \
