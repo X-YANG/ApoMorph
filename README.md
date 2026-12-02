@@ -89,8 +89,7 @@ weights/
 ```
 
 ## 1. Data Preparation
-We provide the already preprocessed dataset at
-10.5281/zenodo.24574563. Download and extract it to use directly for training.
+We provide the already preprocessed dataset at [Zenodo](https://zenodo.org/records/24574563) page. Download and extract it to use directly for training.
 
 Alternatively, you can reproduce the processing from the original CrossDocked2020 v1.3 dataset following the steps below.
 
